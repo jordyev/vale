@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cumpleaños Valentina - 3 Años</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&family=Indie+Flower&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* --- CONFIGURACIÓN BASE --- */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root { --primary: #7cb342; --dark: #33691e; --accent: #fdd835; --pop: #ff4081; --frog: #8bc34a; }
+        
+        body { 
+            margin: 0; padding: 0; 
+            font-family: 'Nunito', sans-serif; 
+            background: radial-gradient(circle at 50% 50%, #8bc34a 0%, #1b5e20 100%);
+            background-attachment: fixed;
+            color: #444; 
+            overflow-x: hidden; 
+        }
+
+        body.noscroll { overflow: hidden; height: 100vh; }
+        
+        /* FONDO ANIMADO */
+        #frog-world { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+        /* --- ESTILOS EFECTO ESTAMPADO (NUEVO) --- */
+        .stamp-char {
+            display: inline-block;
+            opacity: 0;
+            transform-origin: center bottom;
+            /* Inicialmente invisible */
+        }
+        
+        /* La animación se agrega via JS al abrir */
+        .stamp-active {
+            animation: stampBounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes stampBounce {
+            0% { 
+                opacity: 0; 
+                transform: scale(4); /* Empieza gigante */
+                color: var(--pop);   /* Brilla un poco al estampar */
+                filter: blur(4px);
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(0.8); /* Golpe fuerte (se achica más de lo normal) */
+                filter: blur(0);
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1); /* Tamaño normal */
+                color: inherit;
+            }
+        }
+
+        /* --- CARTA CON STICKER (Overlay) --- */
+        #welcome-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100dvh;
+            background-color: rgba(20, 40, 20, 0.92);
+            backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center; 
+            z-index: 9999; transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1);
+            touch-action: none; 
+        }
+
+        .starter-card {
+            background: #fff;
+            width: 320px;
+            padding: 60px 25px 40px 25px;
+            border-radius: 4px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            transform: rotate(-2deg);
+            position: relative;
+            background-image: radial-gradient(#ddd 1px, transparent 1px);
+            background-size: 15px 15px;
+        }
+
+        .card-tape {
+            width: 100px; height: 30px;
+            background: rgba(255, 235, 59, 0.85);
+            position: absolute;
+            top: -15px; left: 50%;
+            transform: translateX(-50%) rotate(2deg);
+            z-index: 5;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .sticker-seal {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            border: 5px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: absolute;
+            top: -50px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            object-fit: cover;
+            background: #fff;
+        }
+
+        .card-title { font-family: 'Fredoka One'; font-size: 2rem; color: var(--dark); margin: 10px 0 5px 0; }
+        .card-subtitle { font-family: 'Indie Flower'; font-size: 1.3rem; color: #666; margin-bottom: 25px; line-height: 1.4; }
+        .btn-card { background: var(--primary); color: white; border: none; padding: 12px 35px; border-radius: 50px; font-family: 'Nunito'; font-weight: bold; font-size: 1.1rem; cursor: pointer; box-shadow: 0 4px 0 #558b2f; transition: transform 0.1s; }
+        .btn-card:active { transform: translateY(3px); box-shadow: none; }
+
+        /* CONTENEDOR PAPEL */
+        .paper-container { max-width: 480px; margin: 0 auto; background: rgba(255, 255, 255, 0.95); min-height: 100vh; box-shadow: 0 0 50px rgba(0,0,0,0.5); position: relative; overflow: hidden; padding-bottom: 80px; }
+        .header-curve { background: var(--primary); padding: 40px 20px 70px 20px; border-bottom-left-radius: 50% 40px; border-bottom-right-radius: 50% 40px; text-align: center; color: white; position: relative; }
+        
+        /* HEADER TEXTS (Para aplicar efecto) */
+        h1 { font-family: 'Fredoka One'; font-size: 3.2rem; margin: 0; text-shadow: 3px 3px 0 var(--dark); line-height: 1; opacity: 0; /* Oculto al inicio */ }
+        .subtitle { font-family: 'Indie Flower'; font-size: 1.8rem; font-weight: bold; color: #fffde7; margin-top: 5px; opacity: 0; /* Oculto al inicio */ }
+
+        /* FOTO PORTADA */
+        .hero-photo { 
+            width: 240px; background: white; padding: 10px 10px 45px 10px; 
+            margin: -50px auto 20px auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+            transform: rotate(3deg); position: relative; z-index: 10;
+            cursor: pointer; transition: transform 0.2s;
+        }
+        .hero-photo:active { transform: rotate(3deg) scale(0.95); }
+        .hero-photo img { width: 100%; height: 220px; object-fit: cover; border: 1px solid #eee; }
+        .tape { position: absolute; width: 100px; height: 35px; background: rgba(255, 235, 59, 0.85); top: -15px; left: 50%; transform: translateX(-50%) rotate(-3deg); opacity: 0.9; }
+        .photo-text { font-family: 'Indie Flower'; font-weight: bold; font-size: 1.2rem; text-align: center; margin-top: 10px; color: #555; }
+        .zoom-hint { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.8); border-radius: 50%; width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; color: #555; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.2); pointer-events: none; }
+
+        .invite-note { width: 85%; margin: 25px auto; background: #fff9c4; padding: 20px; text-align: center; font-family: 'Indie Flower', cursive; font-size: 1.3rem; color: #444; line-height: 1.4; border-radius: 2px; box-shadow: 3px 3px 10px rgba(0,0,0,0.1); transform: rotate(-1deg); position: relative; }
+        .pin { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); color: #f44336; font-size: 1.5rem; }
+        .countdown-box { text-align: center; margin: 30px 0; font-family: 'Fredoka One'; color: var(--pop); font-size: 1.5rem; text-shadow: 1px 1px 0 #fff; }
+        
+        /* STORYTIME */
+        .story-container { position: relative; padding: 0 20px; display: flex; flex-direction: column; align-items: center; }
+        .timeline-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; background-image: linear-gradient(to bottom, var(--primary) 50%, transparent 50%); background-size: 4px 20px; transform: translateX(-50%); z-index: 0; opacity: 0.5; }
+        .story-card { background: white; padding: 10px 10px 20px 10px; width: 80%; max-width: 300px; margin-bottom: 40px; box-shadow: 0 10px 20px rgba(0,0,0,0.15); position: relative; z-index: 1; opacity: 0; transition: all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        .story-card img { width: 100%; height: 180px; object-fit: cover; border: 1px solid #eee; filter: sepia(15%); }
+        .story-text { font-family: 'Indie Flower'; font-size: 1.1rem; font-weight: bold; text-align: center; margin-top: 10px; color: #555; line-height: 1.3; }
+        .story-card:nth-child(odd) { transform: translateX(-80px) rotate(-5deg); }
+        .story-card:nth-child(even) { transform: translateX(80px) rotate(5deg); }
+        .story-card.visible { opacity: 1; transform: translateX(0) rotate(var(--final-rot)); }
+        .age-badge { position: absolute; top: -15px; right: -15px; background: var(--pop); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-family: 'Fredoka One'; font-size: 1.2rem; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
+        .section-title { text-align: center; font-family: 'Fredoka One'; font-size: 1.8rem; color: var(--dark); margin: 50px 0 30px 0; position: relative; z-index: 1; }
+        
+        /* VIDEO */
+        .video-wrapper { width: 92%; margin: 20px auto; background: black; padding: 0; border-radius: 15px; transform: rotate(1deg); box-shadow: 0 8px 25px rgba(0,0,0,0.4); overflow: hidden; position: relative; }
+        video { width: 100%; display: block; border-radius: 15px; }
+        .video-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center; z-index: 2; transition: opacity 0.3s; cursor: pointer; }
+        .video-overlay.hidden { opacity: 0; pointer-events: none; }
+        .play-btn-big { background: var(--pop); color: white; width: 70px; height: 70px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 2rem; box-shadow: 0 0 0 8px rgba(255,64,129,0.3); animation: pulseBtn 2s infinite; border: 3px solid white; }
+        @keyframes pulseBtn { 0% {box-shadow: 0 0 0 0 rgba(255,64,129, 0.7);} 70% {box-shadow: 0 0 0 20px rgba(255,64,129, 0);} 100% {box-shadow: 0 0 0 0 rgba(255,64,129, 0);} }
+        .video-controls { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(0, 0, 0, 0.7); padding: 10px 15px; display: flex; align-items: center; gap: 15px; z-index: 3; opacity: 0; transition: opacity 0.3s; }
+        .video-wrapper:hover .video-controls, .video-wrapper.playing .video-controls { opacity: 1; }
+        .v-btn { background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; padding: 5px; }
+        .progress-bar { flex-grow: 1; height: 6px; background: rgba(255,255,255,0.3); border-radius: 5px; position: relative; overflow: hidden; cursor: pointer; }
+        .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.1s linear; }
+
+        /* DISNEY MAGIC */
+        @keyframes magicFlash { 0% { opacity: 0; transform: scale(1.5); text-shadow: 0 0 50px white; filter: blur(10px); } 40% { opacity: 1; transform: scale(1.1); text-shadow: 0 0 20px #ffeb3b, 0 0 40px white; filter: blur(0); color: #fff; } 100% { opacity: 1; transform: scale(1); text-shadow: none; color: inherit; } }
+        .magic-title-block { text-align: center; margin-top: 60px; margin-bottom: 20px; }
+        .magic-title { font-family: 'Fredoka One'; font-size: 2.2rem; background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; opacity: 0; position: relative; display: inline-block; }
+        .magic-title.visible { animation: magicFlash 1.5s forwards ease-out; }
+        .interactive-grid { display: grid; gap: 20px; padding: 0 30px; margin-bottom: 40px; }
+        .magic-item { background: white; border-radius: 15px; padding: 20px; display: flex; align-items: center; border: 2px solid #f0f0f0; box-shadow: 0 8px 20px rgba(0,0,0,0.08); position: relative; opacity: 0; cursor: pointer; transition: transform 0.2s; }
+        .magic-item:active { transform: scale(0.95); }
+        .magic-item.trig-date { border-left: 6px solid #ff9800; } .magic-item.trig-time { border-left: 6px solid #9c27b0; } .magic-item.trig-loc { border-left: 6px solid #2196f3; }
+        .magic-item.visible { animation: magicFlash 1.2s forwards ease-out; }
+        .magic-item.visible:nth-child(1) { animation-delay: 0.2s; } .magic-item.visible:nth-child(2) { animation-delay: 0.6s; } .magic-item.visible:nth-child(3) { animation-delay: 1.0s; }
+        .magic-icon { font-size: 2rem; margin-right: 15px; width: 50px; height: 50px; display: flex; justify-content: center; align-items: center; background: #fffde7; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .magic-info h3 { margin: 0; font-size: 0.8rem; color: #999; letter-spacing: 2px; text-transform: uppercase; font-family: 'Nunito'; }
+        .magic-info p { margin: 2px 0 0 0; font-size: 1.4rem; font-family: 'Fredoka One'; color: #444; }
+        .magic-hint { position: absolute; top: 10px; right: 10px; font-size: 0.7rem; color: #ccc; }
+        .magic-item::after { content: '✨'; position: absolute; top: -10px; right: -5px; font-size: 1.5rem; opacity: 0; transition: opacity 0.5s; }
+        .magic-item.visible::after { opacity: 1; animation: spin 3s infinite linear; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* MODALES */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; padding: 20px; }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-content { background: white; width: 100%; max-width: 320px; padding: 20px; border-radius: 15px; text-align: center; position: relative; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { transform: scale(0.5); } to { transform: scale(1); } }
+        .meme-img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; border: 2px solid #333; margin-bottom: 15px; }
+        .meme-text { font-family: 'Indie Flower'; font-size: 1.2rem; font-weight: bold; margin-bottom: 20px; }
+
+        .rsvp-section { background: url('https://www.transparenttextures.com/patterns/cubes.png'), #f1f8e9; padding: 40px 20px; text-align: center; margin-top: 40px; }
+        .btn-rsvp { background: #25D366; color: white; padding: 15px 30px; border: none; border-radius: 50px; font-family: 'Nunito'; font-weight: bold; font-size: 1.1rem; text-decoration: none; display: inline-block; box-shadow: 0 4px 10px rgba(37, 211, 102, 0.4); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .music-btn { position: fixed; bottom: 20px; right: 20px; width: 45px; height: 45px; background: var(--pop); border-radius: 50%; color: white; display: flex; justify-content: center; align-items: center; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; border: 2px solid white; }
+        .lightbox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; z-index: 11000; display: none; flex-direction: column; justify-content: center; align-items: center; }
+        .lightbox.active { display: flex; }
+        .lb-img { max-width: 95%; max-height: 70vh; border: 3px solid white; }
+        .lb-caption { color: white; margin-top: 15px; font-family: 'Indie Flower'; font-size: 1.3rem; text-align: center; padding: 0 10px;}
+        .lb-close { position: absolute; top: 20px; right: 20px; color: white; font-size: 2rem; cursor: pointer; }
+    </style>
+</head>
+<body class="noscroll">
+
+    <canvas id="frog-world"></canvas>
+
+    <!-- SOBRE TIPO CARTA CON STICKER -->
+    <div id="welcome-overlay">
+        <div class="starter-card">
+            <!-- Washi Tape -->
+            <div class="card-tape"></div>
+            <!-- Sticker de la Rana (Sello) -->
+            <img src="rene.png" class="sticker-seal">
+            
+            <div style="margin-top: 25px;">
+                <h2 class="card-title">¡Sorpresa!</h2>
+                <p class="card-subtitle">
+                    Tienes una invitación especial<br>de Valentina 🐸
+                </p>
+                <button class="btn-card" onclick="app.startExperience()">LEER AHORA</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="paper-container">
+        <div class="header-curve">
+            <!-- IDS AGREGADOS PARA EL EFECTO ESTAMPADO -->
+            <h1 id="title-val">Valentina</h1>
+            <div class="subtitle" id="sub-val">¡Cumple 3 Años!</div>
+        </div>
+
+        <!-- FOTO PORTADA INTERACTIVA -->
+        <div class="hero-photo scroll-item" onclick="app.openLightbox(this); app.throwConfetti();" data-desc="¡Hola! Soy Valentina. ¡Gracias por ser parte de mi día especial! 🐸✨">
+            <div class="tape"></div>
+            <div class="zoom-hint"><i class="fas fa-search-plus"></i></div>
+            <img src="valentina.jpeg" onerror="this.src='https://i.pinimg.com/736x/e9/09/64/e90964eb70481fefddde98699768119f.jpg'" alt="Valentina">
+            <div class="photo-text">¡Hola a todos! 🐸 (Tócame)</div>
+        </div>
+
+        <div class="invite-note">
+            <i class="fas fa-thumbtack pin"></i>
+            ¡Llegó el gran día! 🎉<br>
+            Acompáñame a ver cómo he crecido hasta llegar a mis 3 añitos.
+        </div>
+
+        <div class="countdown-box" id="timer">Cargando...</div>
+
+        <div class="section-title">Storytime: Mi Crecimiento 📖</div>
+        
+        <div class="story-container">
+            <div class="timeline-line"></div>
+            <div class="story-card scroll-item" style="--final-rot: -2deg" onclick="app.openLightbox(this)" data-desc="¡Hola mundo! Aquí acababa de llegar.">
+                <div class="tape" style="width:60px; top:-10px; background:#ef5350; height:20px;"></div>
+                <div class="age-badge">0</div>
+                <img src="foto0.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3069/3069186.png'">
+                <div class="story-text">Aquí era una bebita recién nacida. ¡Dormía todo el día! 🍼</div>
+            </div>
+            <div class="story-card scroll-item" style="--final-rot: 2deg" onclick="app.openLightbox(this)" data-desc="¡Mi primer añito! Aprendiendo a gatear.">
+                <div class="tape" style="width:60px; top:-10px; background:#ffa726; height:20px;"></div>
+                <div class="age-badge">1</div>
+                <img src="foto1.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3069/3069172.png'">
+                <div class="story-text">¡Mi primer año! Ya hacía muchas travesuras y empezaba a caminar. 🧸</div>
+            </div>
+            <div class="story-card scroll-item" style="--final-rot: -1deg" onclick="app.openLightbox(this)" data-desc="Dos años de pura diversión.">
+                <div class="tape" style="width:60px; top:-10px; background:#42a5f5; height:20px;"></div>
+                <div class="age-badge">2</div>
+                <img src="foto2.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/616/616554.png'">
+                <div class="story-text">A los dos años ya era una exploradora experta y muy habladora. 🚀</div>
+            </div>
+            <div class="story-card scroll-item" style="--final-rot: 3deg" onclick="app.openLightbox(this)" data-desc="¡Felices 3 años! Lista para la fiesta.">
+                <div class="tape" style="width:60px; top:-10px; background:#66bb6a; height:20px;"></div>
+                <div class="age-badge">3</div>
+                <img src="foto3.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/616/616430.png'">
+                <div class="story-text">¡Y hoy cumplo 3! Estoy más grande, más feliz y lista para comer torta. 🎂</div>
+            </div>
+        </div>
+
+        <div class="section-title">Video Recuerdo</div>
+        <div class="video-wrapper scroll-item" id="videoContainer">
+            <video id="myCustomVideo" poster="https://i.pinimg.com/736x/e9/09/64/e90964eb70481fefddde98699768119f.jpg" playsinline>
+                <source src="video.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay" id="videoOverlay" onclick="app.toggleVideo()">
+                <div class="play-btn-big"><i class="fas fa-play" style="margin-left: 5px;"></i></div>
+            </div>
+            <div class="video-controls">
+                <button class="v-btn" onclick="app.toggleVideo()" id="playPauseBtn"><i class="fas fa-play"></i></button>
+                <div class="progress-bar" onclick="app.seekVideo(event)"><div class="progress-fill" id="progFill"></div></div>
+                <button class="v-btn" onclick="app.toggleMuteVideo()"><i class="fas fa-volume-up" id="muteIcon"></i></button>
+                <button class="v-btn" onclick="app.toggleFullscreen()"><i class="fas fa-expand"></i></button>
+            </div>
+        </div>
+
+        <div class="magic-title-block">
+            <h2 class="magic-title scroll-item">✨ Detalles Mágicos ✨</h2>
+        </div>
+
+        <div class="interactive-grid">
+            <div class="magic-item trig-date scroll-item" onclick="app.showMeme('date')">
+                <div class="magic-icon" style="color:#ff9800"><i class="far fa-calendar-alt"></i></div>
+                <div class="magic-info"><h3>CUÁNDO</h3><p>Martes 09 Dic</p></div><div class="magic-hint">Ver</div>
+            </div>
+            <div class="magic-item trig-time scroll-item" onclick="app.showMeme('time')">
+                <div class="magic-icon" style="color:#9c27b0"><i class="far fa-clock"></i></div>
+                <div class="magic-info"><h3>HORA</h3><p>4:00 p.m.</p></div><div class="magic-hint">Ver</div>
+            </div>
+            <div class="magic-item trig-loc scroll-item" onclick="app.showMeme('loc')">
+                <div class="magic-icon" style="color:#2196f3"><i class="fas fa-map-marker-alt"></i></div>
+                <div class="magic-info"><h3>DÓNDE</h3><p>Gras "El Dorado"</p></div><div class="magic-hint">Mapa</div>
+            </div>
+        </div>
+
+        <div class="rsvp-section">
+            <p style="font-family:'Indie Flower'; font-size:1.3rem; margin-bottom:20px;">¿Vienes a celebrar conmigo?</p>
+            <a href="#" onclick="app.sendWhatsapp(); return false;" class="btn-rsvp">
+                <i class="fab fa-whatsapp"></i> CONFIRMAR ASISTENCIA
+            </a>
+
+            <p style="font-family: 'Fredoka One'; font-size: 1.2rem; color: #555; margin-top: 30px; line-height: 1.4;">
+                ¡Te esperamos con muchas ganas de celebrar! 🥳
+            </p>
+
+            <br><small>Familia de Valentina ❤️</small>
+        </div>
+    </div>
+
+    <div class="music-btn" id="musicToggle" onclick="app.toggleAudio()">🔇</div>
+    <audio id="bgMusic" loop><source src="musica.mp3" type="audio/mp3"></audio>
+    <div class="lightbox" id="lightbox" onclick="app.closeLightbox()">
+        <span class="lb-close">&times;</span><img src="" class="lb-img" id="lb-img"><div class="lb-caption" id="lb-caption"></div>
+    </div>
+    <div class="modal-overlay" id="memeModal" onclick="app.closeMeme()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h2 id="modal-title" style="font-family:'Fredoka One'; color:var(--dark); margin-top:0;"></h2>
+            <img src="" id="modal-img" class="meme-img">
+            <p id="modal-text" class="meme-text"></p>
+            <button id="modal-btn" class="btn-open" style="padding:8px 20px; font-size:1rem; display:none;" onclick="app.goToMap()">Ir al Mapa</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        const app = (function() {
+            const FECHA_CUMPLE = new Date(2025, 11, 9, 16, 0, 0).getTime();
+            const CELULAR_WHATSAPP = "51999999999"; 
+
+            const audio = document.getElementById('bgMusic');
+            const btnAudio = document.getElementById('musicToggle');
+            const vid = document.getElementById('myCustomVideo');
+            const vidOverlay = document.getElementById('videoOverlay');
+            const vidBtn = document.getElementById('playPauseBtn');
+            const vidContainer = document.getElementById('videoContainer');
+            const fill = document.getElementById('progFill');
+            const muteIcon = document.getElementById('muteIcon');
+            const canvas = document.getElementById('frog-world');
+            
+            function startExperience() {
+                document.getElementById('welcome-overlay').style.transform = 'translateY(-100%)';
+                document.body.classList.remove('noscroll');
+                if(audio) {
+                    audio.volume = 0.5;
+                    audio.play().then(() => btnAudio.innerHTML = '<i class="fas fa-volume-up"></i>').catch(e => console.log("Audio autoplay block", e));
+                }
+                throwConfetti();
+                
+                // INICIAR ANIMACIÓN DE TEXTO ESTAMPADO
+                setTimeout(() => {
+                    animateText('title-val');
+                    setTimeout(() => animateText('sub-val'), 800);
+                }, 300);
+
+                initObserver();
+            }
+
+            // FUNCIÓN PARA EFECTO ESTAMPADO LETRA POR LETRA
+            function animateText(elementId) {
+                const el = document.getElementById(elementId);
+                if(!el) return;
+                
+                const text = el.innerText;
+                el.innerHTML = '';
+                el.style.opacity = 1; // Hacer visible el contenedor
+                
+                text.split('').forEach((char, i) => {
+                    const span = document.createElement('span');
+                    span.innerText = char === ' ' ? '\u00A0' : char; // Respetar espacios
+                    span.className = 'stamp-char';
+                    span.style.animationDelay = `${i * 0.1}s`; // Retraso progresivo
+                    span.classList.add('stamp-active');
+                    el.appendChild(span);
+                });
+            }
+
+            function toggleAudio() {
+                if(!audio) return;
+                if(audio.paused) { audio.play(); btnAudio.innerHTML = '<i class="fas fa-volume-up"></i>'; } 
+                else { audio.pause(); btnAudio.innerHTML = '<i class="fas fa-volume-mute"></i>'; }
+            }
+
+            function throwConfetti() {
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#7cb342', '#fdd835', '#ff4081'] });
+                }
+            }
+
+            // Lógica de Video
+            function toggleVideo() {
+                if(!vid) return;
+                if(vid.paused) {
+                    if(audio) audio.pause(); 
+                    if(btnAudio) btnAudio.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                    vid.play(); 
+                    vidOverlay.classList.add('hidden'); 
+                    vidBtn.innerHTML = '<i class="fas fa-pause"></i>'; 
+                    vidContainer.classList.add('playing');
+                } else {
+                    vid.pause(); 
+                    vidOverlay.classList.remove('hidden'); 
+                    vidBtn.innerHTML = '<i class="fas fa-play"></i>'; 
+                    vidContainer.classList.remove('playing');
+                }
+            }
+            if(vid) {
+                vid.addEventListener('timeupdate', () => { if(vid.duration) { fill.style.width = (vid.currentTime/vid.duration)*100 + '%'; } });
+                vid.addEventListener('ended', () => { vidOverlay.classList.remove('hidden'); vidBtn.innerHTML = '<i class="fas fa-play"></i>'; vidContainer.classList.remove('playing'); });
+            }
+            function seekVideo(e) { if(vid) vid.currentTime = (e.offsetX / e.currentTarget.offsetWidth) * vid.duration; }
+            function toggleMuteVideo() { if(vid) { vid.muted = !vid.muted; muteIcon.className = vid.muted ? 'fas fa-volume-mute' : 'fas fa-volume-up'; } }
+            function toggleFullscreen() { if(!vid) return; if (vid.requestFullscreen) vid.requestFullscreen(); else if (vid.webkitRequestFullscreen) vid.webkitRequestFullscreen(); }
+
+            // Lógica de Lightbox y Memes
+            function openLightbox(element) {
+                const src = element.querySelector('img').src; 
+                const caption = element.getAttribute('data-desc') || "¡Cumpleaños Feliz!";
+                const lbImg = document.getElementById('lb-img');
+                const lbCap = document.getElementById('lb-caption');
+                if(lbImg && lbCap) {
+                    lbImg.src = src; 
+                    lbCap.innerText = caption; 
+                    document.getElementById('lightbox').classList.add('active');
+                }
+            }
+            function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+
+            function showMeme(type) {
+                const modal = document.getElementById('memeModal');
+                const img = document.getElementById('modal-img');
+                const title = document.getElementById('modal-title');
+                const text = document.getElementById('modal-text');
+                const btn = document.getElementById('modal-btn');
+                
+                btn.style.display = 'none';
+                if(type === 'date') { 
+                    title.innerText = "Martes 09"; 
+                    img.src = "https://i.pinimg.com/736x/e9/09/64/e90964eb70481fefddde98699768119f.jpg"; 
+                    text.innerText = "A veces quisiera olvidar invitarte... pero luego recuerdo que traes regalo. 🐸🎁"; 
+                } 
+                else if(type === 'time') { 
+                    title.innerText = "4:00 P.M."; 
+                    img.src = "https://media.tenor.com/tHbuJ7vQy5YAAAAM/kermit-freakout.gif"; 
+                    text.innerText = "¡Llega temprano! Si llegas tarde ya no hay torta. 🍰🏃‍♂️"; 
+                } 
+                else if(type === 'loc') { 
+                    title.innerText = "El Dorado"; 
+                    img.src = "https://media.tenor.com/P198_R5fXpAAAAAM/kermit-driving.gif"; 
+                    text.innerText = "Si no sabes llegar, usa el GPS."; 
+                    btn.style.display = 'inline-block'; 
+                }
+                modal.classList.add('active'); 
+                throwConfetti();
+            }
+            function closeMeme() { document.getElementById('memeModal').classList.remove('active'); }
+            function goToMap() { window.open("https://www.google.com/maps/search/?api=1&query=Gras+El+Dorado+Augusto+B.+Hilser+1111+Satipo", "_blank"); }
+            function sendWhatsapp() { window.open(`https://wa.me/${CELULAR_WHATSAPP}?text=Hola+Confirmo+asistencia`, '_blank'); }
+
+            // Observador de Scroll
+            function initObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => { if(entry.isIntersecting) { entry.target.classList.add('visible'); } });
+                }, { threshold: 0.15 }); 
+                document.querySelectorAll('.scroll-item').forEach(el => observer.observe(el));
+            }
+
+            setInterval(() => {
+                const now = new Date().getTime(); 
+                const distance = FECHA_CUMPLE - now;
+                if (distance < 0) { document.getElementById('timer').innerText = "¡HOY ES LA FIESTA!"; return; }
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24)); 
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById('timer').innerText = `Faltan: ${days}d ${hours}h`;
+            }, 1000);
+
+            // CANVAS BACKGROUND ANIMATION
+            if(canvas) {
+                const ctx = canvas.getContext('2d'); 
+                let width, height, particles = [];
+                function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; } 
+                window.addEventListener('resize', resize); 
+                resize();
+                
+                class Particle {
+                    constructor() { this.reset(); }
+                    reset() { this.x = Math.random() * width; this.y = height + Math.random() * 100; this.speed = 1 + Math.random() * 2; this.emoji = Math.random() > 0.5 ? '🍃' : '🐸'; this.size = 15 + Math.random() * 20; this.wobble = Math.random() * 0.1; this.angle = 0; }
+                    update() { this.y -= this.speed; this.angle += this.wobble; this.x += Math.sin(this.angle) * 1; if(this.y < -50) this.reset(); }
+                    draw() { ctx.font = `${this.size}px Arial`; ctx.globalAlpha = 0.3; ctx.fillText(this.emoji, this.x, this.y); }
+                }
+                for(let i=0; i<25; i++) particles.push(new Particle());
+                function animate() { ctx.clearRect(0,0,width,height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
+                animate();
+            }
+
+            return {
+                startExperience, toggleAudio, throwConfetti, toggleVideo, seekVideo, toggleMuteVideo, 
+                toggleFullscreen, openLightbox, closeLightbox, showMeme, closeMeme, goToMap, sendWhatsapp
+            };
+        })();
+    </script>
+</body>
+</html>
